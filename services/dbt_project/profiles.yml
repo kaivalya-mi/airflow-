@@ -1,0 +1,31 @@
+ingestion_platform:
+  target: prod
+
+  outputs:
+    # Local development against a local Postgres
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_DB_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_DB_PORT', '5432') | int }}"
+      user: "{{ env_var('DBT_DB_USER', 'dbt') }}"
+      password: "{{ env_var('DBT_DB_PASSWORD', 'dbt_password') }}"
+      dbname: "{{ env_var('DBT_DB_NAME', 'ingestion') }}"
+      schema: public
+      threads: 4
+      keepalives_idle: 0
+      connect_timeout: 10
+
+    # Production target – identical host but full thread count + search_path
+    prod:
+      type: postgres
+      host: "{{ env_var('DBT_DB_HOST', 'postgres') }}"
+      port: "{{ env_var('DBT_DB_PORT', '5432') | int }}"
+      user: "{{ env_var('DBT_DB_USER', 'dbt') }}"
+      password: "{{ env_var('DBT_DB_PASSWORD', 'dbt_password') }}"
+      dbname: "{{ env_var('DBT_DB_NAME', 'ingestion') }}"
+      schema: public
+      threads: 8
+      keepalives_idle: 0
+      connect_timeout: 10
+      # Expose bronze/silver/gold schemas in the search path
+      search_path: "bronze,silver,gold,public"

@@ -1,0 +1,44 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    env: "local"
+    platform: "ingestion-platform"
+
+scrape_configs:
+  # ── Prometheus self-monitoring ──────────────────────────────────────────
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # ── Ingestion service metrics ───────────────────────────────────────────
+  - job_name: ingestion_service
+    static_configs:
+      - targets: ["ingestion-service:9091"]
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # ── Airflow StatsD exporter (if configured) ─────────────────────────────
+  # Airflow can export StatsD metrics; use statsd-exporter to bridge to Prometheus
+  # Uncomment when you add statsd-exporter to docker-compose
+  # - job_name: airflow
+  #   static_configs:
+  #     - targets: ["statsd-exporter:9102"]
+
+  # ── Node exporter (host metrics) ───────────────────────────────────────
+  # Uncomment when you add node-exporter to docker-compose
+  # - job_name: node_exporter
+  #   static_configs:
+  #     - targets: ["node-exporter:9100"]
+
+  # ── MinIO metrics ──────────────────────────────────────────────────────
+  - job_name: minio
+    metrics_path: /minio/v2/metrics/cluster
+    static_configs:
+      - targets: ["minio:9000"]
+
+  # ── PostgreSQL exporter ────────────────────────────────────────────────
+  # Uncomment when you add postgres-exporter to docker-compose
+  # - job_name: postgres
+  #   static_configs:
+  #     - targets: ["postgres-exporter:9187"]

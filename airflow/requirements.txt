@@ -1,0 +1,19 @@
+# Airflow core + dependencies
+apache-airflow==2.9.2
+apache-airflow-providers-docker==3.10.1
+apache-airflow-providers-postgres==5.10.1
+apache-airflow-providers-celery==3.5.2
+
+# Database
+psycopg2-binary==2.9.9
+
+# MinIO / S3
+boto3==1.26.137
+botocore==1.29.137
+
+# Data processing
+pandas==2.0.3
+numpy==1.24.3
+
+# Monitoring
+prometheus-client==0.20.0

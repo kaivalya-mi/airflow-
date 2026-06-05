@@ -1,0 +1,4 @@
+websockets==14.1
+boto3==1.26.137
+botocore==1.29.137
+prometheus-client==0.20.0

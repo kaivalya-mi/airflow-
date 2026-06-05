@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: silver_market_ticks
+    description: "Deduplicated, enriched market ticks with OHLC-style metrics"
+    columns:
+      - name: event_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: symbol
+        description: "Trading pair"
+        tests:
+          - not_null
+      - name: produced_at
+        description: "Event timestamp"
+        tests:
+          - not_null
+      - name: produced_hour
+        description: "Hourly bucket"
+      - name: spread
+        description: "ask - bid"
+      - name: spread_pct
+        description: "Spread as percentage of price"
+      - name: price_change_pct
+        description: "Percentage change from previous tick"
+
+  - name: silver_sensor_readings
+    description: "Deduplicated sensor readings with anomaly detection"
+    columns:
+      - name: event_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: sensor_id
+        description: "Sensor identifier"
+        tests:
+          - not_null
+      - name: produced_at
+        description: "Reading timestamp"
+        tests:
+          - not_null
+      - name: is_temp_anomaly
+        description: "True if temperature is >3 std devs from rolling average"
+      - name: is_battery_low
+        description: "True if battery < 20%"
+      - name: is_error
+        description: "True if sensor status is ERROR"
+
+  - name: gold_market_ohlcv_hourly
+    description: "Market OHLCV candlesticks per symbol per hour"
+    columns:
+      - name: symbol
+        description: "Trading pair"
+        tests:
+          - not_null
+      - name: candle_hour
+        description: "Hourly bucket (unique key with symbol and exchange)"
+        tests:
+          - not_null
+      - name: open_price
+        description: "First price in the hour"
+      - name: high_price
+        description: "Highest price in the hour"
+      - name: low_price
+        description: "Lowest price in the hour"
+      - name: close_price
+        description: "Last price in the hour"
+      - name: total_volume
+        description: "Total volume for the hour"
+      - name: candle_return_pct
+        description: "(close - open) / open * 100"
+
+  - name: gold_sensor_health_hourly
+    description: "Sensor health aggregates per hour"
+    columns:
+      - name: sensor_id
+        description: "Sensor identifier"
+        tests:
+          - not_null
+      - name: window_hour
+        description: "Hourly bucket"
+        tests:
+          - not_null
+      - name: reading_count
+        description: "Number of readings in the hour"
+      - name: avg_temp
+        description: "Average temperature"
+      - name: anomaly_count
+        description: "Number of anomaly readings"
+      - name: error_rate_pct
+        description: "Percentage of readings with ERROR status"
+      - name: window_status
+        description: "Overall status for the hour (ERROR > WARN > OK)"

@@ -1,0 +1,48 @@
+name: ingestion_platform
+version: "1.0.0"
+config-version: 2
+
+profile: ingestion_platform
+
+# Model path configuration
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Global model config
+models:
+  ingestion_platform:
+    # Bronze: raw representations sitting on top of MinIO files (external tables)
+    bronze:
+      +materialized: view
+      +schema: bronze
+      +tags: ["bronze", "raw"]
+
+    # Silver: cleaned, typed, deduplicated
+    silver:
+      +materialized: incremental
+      +schema: silver
+      +tags: ["silver", "curated"]
+      +on_schema_change: append_new_columns
+
+    # Gold: business-level aggregates and feature tables
+    gold:
+      +materialized: table
+      +schema: gold
+      +tags: ["gold", "serving"]
+
+# Variable defaults (override per environment in profiles.yml)
+vars:
+  bronze_schema: "bronze"
+  silver_schema: "silver"
+  gold_schema: "gold"
+  # How many days of history to process on incremental runs
+  lookback_days: 3

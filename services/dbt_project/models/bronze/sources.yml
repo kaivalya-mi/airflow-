@@ -1,0 +1,55 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Raw tables loaded directly from MinIO NDJSON files by Airflow"
+    database: ingestion
+    schema: bronze
+    tables:
+      - name: raw_market_ticks
+        description: "Market tick data from WebSocket producer"
+        columns:
+          - name: event_id
+            description: "Unique event identifier (UUID)"
+          - name: symbol
+            description: "Trading pair symbol (e.g., BTC-USD)"
+          - name: price
+            description: "Price at tick time"
+          - name: bid
+            description: "Bid price"
+          - name: ask
+            description: "Ask price"
+          - name: volume
+            description: "Trading volume"
+          - name: exchange
+            description: "Exchange name"
+          - name: produced_at
+            description: "Timestamp when event was produced"
+          - name: ingested_at
+            description: "Timestamp when record was ingested to Postgres"
+
+      - name: raw_sensor_readings
+        description: "IoT sensor readings from WebSocket producer"
+        columns:
+          - name: event_id
+            description: "Unique event identifier (UUID)"
+          - name: sensor_id
+            description: "Sensor identifier"
+          - name: temperature
+            description: "Temperature reading in Celsius"
+          - name: humidity
+            description: "Humidity percentage"
+          - name: pressure
+            description: "Atmospheric pressure in hPa"
+          - name: battery_pct
+            description: "Battery percentage"
+          - name: lat
+            description: "Latitude"
+          - name: lon
+            description: "Longitude"
+          - name: status
+            description: "Sensor status (OK, WARN, ERROR)"
+          - name: produced_at
+            description: "Timestamp when event was produced"
+          - name: ingested_at
+            description: "Timestamp when record was ingested to Postgres"
